@@ -1,0 +1,6 @@
+{
+  "name": "ScamTrace", "short_name": "ScamTrace", "start_url": "/", "display": "standalone",
+  "background_color": "#f4f8f7", "theme_color": "#06454a",
+  "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }, { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }],
+  "share_target": { "action": "/share", "method": "POST", "enctype": "multipart/form-data", "params": { "text": "text", "title": "title", "url": "url" } }
+}

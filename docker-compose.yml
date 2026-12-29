@@ -1,0 +1,43 @@
+# docker compose up --build            website on http://localhost:8000
+# docker compose --profile bot up      also starts the Telegram bot
+x-app: &app
+  build: .
+  image: scamtrace
+  restart: unless-stopped
+  environment: &env
+    DATABASE_URL: postgresql://scamtrace:${DB_PASSWORD:?Copy .env.example to .env first}@db:5432/scamtrace
+    REDIS_URL: redis://redis:6379/0
+    SECRET_KEY: ${SECRET_KEY:?Copy .env.example to .env first}
+    TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+    PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8000}
+    MIN_REPORTERS: ${MIN_REPORTERS:-3}
+
+services:
+  web:
+    <<: *app
+    ports: ["8000:8000"]
+    depends_on: { db: { condition: service_healthy }, redis: { condition: service_healthy } }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/readyz')"]
+      interval: 10s
+      start_period: 30s
+  worker:
+    <<: *app
+    command: python -m app.worker
+    depends_on: { web: { condition: service_healthy } }
+  bot:
+    <<: *app
+    profiles: [bot]
+    command: python -m app.telegram_bot
+    depends_on: { web: { condition: service_healthy } }
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: scamtrace, POSTGRES_DB: scamtrace, POSTGRES_PASSWORD: "${DB_PASSWORD}" }
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U scamtrace"], interval: 3s, retries: 20 }
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes: ["redis:/data"]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 3s, retries: 20 }
+volumes: { db: {}, redis: {} }

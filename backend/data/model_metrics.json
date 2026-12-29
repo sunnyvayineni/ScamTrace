@@ -1,0 +1,37 @@
+{
+  "method": "5-fold cross-validation; variations of one pattern never appear in both training and testing",
+  "all": {
+    "messages": 6025,
+    "precision": 0.897,
+    "recall": 0.939,
+    "f1": 0.918,
+    "average_precision": 0.972,
+    "false_alarms": 121,
+    "missed": 68,
+    "caught": 1053,
+    "correctly_cleared": 4783
+  },
+  "uci_public_set": {
+    "messages": 5149,
+    "precision": 0.954,
+    "recall": 0.951,
+    "f1": 0.952,
+    "average_precision": 0.979,
+    "false_alarms": 29,
+    "missed": 31,
+    "caught": 601,
+    "correctly_cleared": 4488
+  },
+  "indian_patterns": {
+    "messages": 876,
+    "precision": 0.831,
+    "recall": 0.924,
+    "f1": 0.875,
+    "average_precision": 0.951,
+    "false_alarms": 92,
+    "missed": 37,
+    "caught": 452,
+    "correctly_cleared": 295
+  },
+  "sklearn": "1.8.0"
+}

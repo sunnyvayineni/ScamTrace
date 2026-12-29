@@ -1,0 +1,42 @@
+name: Checks
+on: { push: { branches: [main] }, pull_request: {} }
+permissions: { contents: read }
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: scam, POSTGRES_PASSWORD: scam, POSTGRES_DB: scamtest }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U scam" --health-interval 3s --health-retries 20
+      redis: { image: "redis:7-alpine", ports: ["6379:6379"] }
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: backend/requirements*.txt }
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: python -m app.engine.model
+      - name: Tests on SQLite
+        run: pytest -q --cov=app --cov-report=term
+      - name: Tests on PostgreSQL and Redis
+        run: pytest -q
+        env: { TEST_DATABASE_URL: "postgresql://scam:scam@localhost/scamtest", TEST_REDIS_URL: "redis://localhost:6379/5" }
+  website:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+  image:
+    needs: [backend, website]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t scamtrace .

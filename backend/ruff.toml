@@ -1,0 +1,9 @@
+line-length = 180
+target-version = "py312"
+exclude = ["migrations/versions"]
+[lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM"]
+ignore = ["B008", "S105", "S106", "S311", "E501"]  # S105/S106 misread text patterns as passwords
+[lint.per-file-ignores]
+"tests/*" = ["S", "E402"]
+"migrations/*" = ["S"]
